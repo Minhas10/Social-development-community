@@ -1,30 +1,7 @@
-"use client";
-
-import { AuthProvider, useAuth } from "@/app/context/AuthContext";
-
-/**
- * Re-exports AuthProvider and useAuth alongside BetterAuth-compatible
- * helpers so all client components share the same auth context.
- */
-export { AuthProvider, useAuth };
-
-export function useSession() {
-  const { user, loading } = useAuth();
-  return {
-    data: user ? { user } : null,
-    isPending: loading,
-    error: null,
-  };
-}
-
-export async function signIn() {
-  throw new Error("Use useAuth().login() inside components.");
-}
-
-export async function signUp() {
-  throw new Error("Use useAuth().signUp() inside components.");
-}
-
-export async function signOut() {
-  throw new Error("Use useAuth().logout() inside components.");
-}
+import { jwtClient } from "better-auth/client/plugins";
+import { createAuthClient } from "better-auth/react";
+export const authClient = createAuthClient({
+  /** The base URL of the server (optional if you're using the same domain) */
+  baseURL: process.env.BETTER_AUTH_URL,
+  plugins: [jwtClient()],
+});
