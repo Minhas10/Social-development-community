@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
-import { getEventByIdSync, updateEvent } from "@/app/lib/events";
+import { getEventById, updateEvent } from "@/app/lib/events";
 import ProtectedRoute from "@/app/protected/ProtectedRoute";
 import Section from "@/app/components/ui/section";
 import Button from "@/app/components/ui/button";
@@ -14,10 +14,31 @@ import EventForm from "./EventForm";
 function EditEventContent({ eventId }) {
   const router = useRouter();
   const { user } = useAuth();
+  const [event, setEvent] = useState(null);
+  const [loadingEvent, setLoadingEvent] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const event = getEventByIdSync(eventId);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoadingEvent(true);
+      setError("");
+      try {
+        const fetched = await getEventById(eventId);
+        if (active) setEvent(fetched);
+      } catch (err) {
+        if (active) setError(err?.message ?? "Failed to load event.");
+      } finally {
+        if (active) setLoadingEvent(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [eventId]);
+
   const isOwner = Boolean(event && user?.uid && event.organizerId === user.uid);
 
   async function handleSave(formData) {
@@ -25,8 +46,9 @@ function EditEventContent({ eventId }) {
     setError("");
     setSubmitting(true);
     try {
-      await updateEvent(event.id, formData, user.uid);
+      await updateEvent(event.id, formData);
       router.push("/manage-events");
+      router.refresh();
     } catch (err) {
       setError(err?.message ?? "Failed to update event.");
       setSubmitting(false);
@@ -44,7 +66,9 @@ function EditEventContent({ eventId }) {
           Back to Manage Your Events
         </Link>
 
-        {!event ? (
+        {loadingEvent ? (
+          <div className="h-80 animate-pulse rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]" />
+        ) : !event ? (
           <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
             <h1 className="font-heading text-2xl font-bold text-[var(--color-text)]">
               Event not found

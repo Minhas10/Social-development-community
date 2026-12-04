@@ -2,13 +2,43 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Section from "@/app/components/ui/section";
 import EventsExplorer from "@/app/components/EventsExplorer";
-import { getUpcomingEvents } from "@/app/lib/events";
+import EventCard from "@/app/components/EventCard";
+import {
+  getPastEventsFromDb,
+  getUpcomingEventsFromDb,
+} from "@/app/lib/events-server";
 
 async function UpcomingEventsContent() {
   await connection();
-  const events = await getUpcomingEvents();
+  const [events, pastEvents] = await Promise.all([
+    getUpcomingEventsFromDb(),
+    getPastEventsFromDb(),
+  ]);
 
-  return <EventsExplorer events={events} />;
+  return (
+    <div className="space-y-14">
+      <EventsExplorer events={events} />
+
+      {pastEvents.length > 0 ? (
+        <div id="past-events" className="space-y-6">
+          <div className="stitched-divider" />
+          <div className="max-w-2xl space-y-2">
+            <h2 className="font-heading text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
+              Past Events
+            </h2>
+            <p className="text-sm text-[var(--color-text-muted)] sm:text-base">
+              Community drives our volunteers have already completed.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {pastEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export default function UpcomingEventsPage() {

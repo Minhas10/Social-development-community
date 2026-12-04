@@ -1,11 +1,12 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, MapPin, Tag } from "lucide-react";
 import Section from "@/app/components/ui/section";
 import JoinButton from "@/app/components/JoinButton";
-import { getEventById } from "@/app/lib/events";
+import { getEventByIdFromDb } from "@/app/lib/events-server";
 
 function formatEventDate(isoDate) {
   if (!isoDate) return "TBD";
@@ -28,8 +29,9 @@ function getOrganizerInitials(name) {
 }
 
 async function EventDetails({ params }) {
+  await connection();
   const { id } = await params;
-  const event = await getEventById(id);
+  const event = await getEventByIdFromDb(id);
 
   if (!event) {
     notFound();
@@ -37,6 +39,11 @@ async function EventDetails({ params }) {
 
   const formattedDate = formatEventDate(event.date);
   const organizerInitials = getOrganizerInitials(event.organizerName);
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+  const isPast = Boolean(
+    event.date && new Date(event.date).getTime() < todayStart.getTime()
+  );
 
   return (
     <div className="space-y-8">
@@ -133,6 +140,7 @@ async function EventDetails({ params }) {
             initialAttendeesCount={event.attendeesCount}
             dateLabel={formattedDate}
             location={event.location}
+            isPast={isPast}
           />
         </div>
       </div>

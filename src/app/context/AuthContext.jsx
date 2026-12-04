@@ -56,14 +56,16 @@ export function AuthProvider({ children }) {
     return data;
   }
 
-  async function signUp({ name, email, password } = {}) {
+  async function signUp({ name, email, password, image } = {}) {
     if (!email || !password) {
       throw new Error("Email and password are required.");
     }
+    const cleanImage = typeof image === "string" ? image.trim() : "";
     const { data, error } = await authClient.signUp.email({
       name: name || email.split("@")[0],
       email,
       password,
+      ...(cleanImage ? { image: cleanImage } : {}),
     });
     if (error) {
       throw new Error(error.message || "Unable to sign up.");

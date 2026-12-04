@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Calendar,
@@ -22,22 +23,48 @@ function formatShortDate(rawDate) {
 }
 
 function ManageEventsContent() {
+  const router = useRouter();
   const { user } = useAuth();
-  const [, setRefreshTick] = useState(0);
+  const [myEvents, setMyEvents] = useState([]);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
-  const myEvents = getEventsByOrganizer(user?.uid);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      if (!user?.uid) {
+        setLoadingEvents(false);
+        return;
+      }
+      setLoadingEvents(true);
+      setLoadError("");
+      try {
+        const events = await getEventsByOrganizer();
+        if (active) setMyEvents(events);
+      } catch (err) {
+        if (active) setLoadError(err?.message ?? "Failed to load your events.");
+      } finally {
+        if (active) setLoadingEvents(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user?.uid]);
 
   async function handleConfirmDelete() {
     if (!confirmTarget || !user?.uid || deleting) return;
     setError("");
     setDeleting(true);
     try {
-      await deleteEvent(confirmTarget.id, user.uid);
+      await deleteEvent(confirmTarget.id);
+      setMyEvents((prev) => prev.filter((item) => item.id !== confirmTarget.id));
       setConfirmTarget(null);
-      setRefreshTick((n) => n + 1);
+      router.refresh();
     } catch (err) {
       setError(err?.message ?? "Failed to delete event.");
     } finally {
@@ -74,7 +101,20 @@ function ManageEventsContent() {
 
         <div className="stitched-divider" />
 
-        {myEvents.length === 0 ? (
+        {loadError ? (
+          <p className="text-sm font-medium text-red-600">{loadError}</p>
+        ) : null}
+
+        {loadingEvents ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="h-80 animate-pulse rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+              />
+            ))}
+          </div>
+        ) : myEvents.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-16 text-center shadow-xs">
             <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-accent)]/20 text-[var(--color-primary)]">
               <CalendarPlus className="h-7 w-7" />

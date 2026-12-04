@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,7 +12,10 @@ import {
 import Section from "./components/ui/section";
 import Button from "./components/ui/button";
 import EventCard from "./components/EventCard";
-import { getRecentEvents } from "./lib/events";
+import {
+  getPastEventsFromDb,
+  getRecentEventsFromDb,
+} from "./lib/events-server";
 
 const HERO_STATS = [
   { value: "120+", label: "Events Hosted" },
@@ -80,8 +85,33 @@ const GALLERY_PHOTOS = [
   },
 ];
 
-export default async function HomePage() {
-  const recentEvents = await getRecentEvents();
+async function RecentEventsGrid() {
+  await connection();
+  const recentEvents = await getRecentEventsFromDb(6);
+
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {recentEvents.map((event) => (
+        <EventCard key={event.id} event={event} />
+      ))}
+    </div>
+  );
+}
+
+async function PastEventsGrid() {
+  await connection();
+  const pastEvents = await getPastEventsFromDb(4);
+
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {pastEvents.map((event) => (
+        <EventCard key={event.id} event={event} />
+      ))}
+    </div>
+  );
+}
+
+export default function HomePage() {
 
   return (
     <div>
@@ -231,15 +261,60 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {recentEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-80 animate-pulse rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+                />
+              ))}
+            </div>
+          }
+        >
+          <RecentEventsGrid />
+        </Suspense>
       </Section>
 
-      {/* 4. Gallery Section (Static) */}
+      {/* 4. Past Events */}
       <Section>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+              Past Events
+            </h2>
+            <p className="text-sm text-[var(--color-muted)] sm:text-base">
+              Four recent community drives our volunteers have completed.
+            </p>
+          </div>
+          <Link
+            href="/events#past-events"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-secondary)]/30 px-5 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            See All Past Events
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="h-80 animate-pulse rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+                />
+              ))}
+            </div>
+          }
+        >
+          <PastEventsGrid />
+        </Suspense>
+      </Section>
+
+      {/* 5. Gallery Section (Static) */}
+      <Section className="bg-[var(--color-cream-soft)]/50">
         <div className="mb-10 max-w-2xl space-y-2">
           <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
             Moments From the Ground

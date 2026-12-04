@@ -21,6 +21,7 @@ function CreateEventContent() {
     if (!publishedEvent) return;
     const timer = setTimeout(() => {
       router.push("/manage-events");
+      router.refresh();
     }, 1200);
     return () => clearTimeout(timer);
   }, [publishedEvent, router]);
@@ -30,7 +31,7 @@ function CreateEventContent() {
     setError("");
     setSubmitting(true);
     try {
-      const created = await createEvent(data, user);
+      const created = await createEvent(data);
       setPublishedEvent(created);
     } catch (err) {
       setError(err?.message ?? "Failed to publish event.");

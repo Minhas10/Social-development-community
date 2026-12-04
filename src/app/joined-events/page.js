@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { CalendarHeart } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
 import { getJoinedEvents } from "@/app/lib/events";
@@ -10,7 +11,35 @@ import EventCard from "@/app/components/EventCard";
 
 function JoinedEventsContent() {
   const { user } = useAuth();
-  const joinedEvents = getJoinedEvents(user?.uid);
+  const [joinedEvents, setJoinedEvents] = useState([]);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      if (!user?.uid) {
+        setLoadingEvents(false);
+        return;
+      }
+      setLoadingEvents(true);
+      setLoadError("");
+      try {
+        const events = await getJoinedEvents();
+        if (active) setJoinedEvents(events);
+      } catch (err) {
+        if (active) {
+          setLoadError(err?.message ?? "Failed to load joined events.");
+        }
+      } finally {
+        if (active) setLoadingEvents(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user?.uid]);
 
   return (
     <Section className="relative overflow-hidden">
@@ -36,7 +65,20 @@ function JoinedEventsContent() {
 
         <div className="stitched-divider" />
 
-        {joinedEvents.length === 0 ? (
+        {loadError ? (
+          <p className="text-sm font-medium text-red-600">{loadError}</p>
+        ) : null}
+
+        {loadingEvents ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="h-80 animate-pulse rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+              />
+            ))}
+          </div>
+        ) : joinedEvents.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-16 text-center shadow-xs">
             <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-accent)]/20 text-[var(--color-primary)]">
               <CalendarHeart className="h-7 w-7" />

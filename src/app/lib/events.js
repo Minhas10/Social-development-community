@@ -1,143 +1,101 @@
-import { mockEvents } from "@/app/data/mockEvents";
+async function requestJson(url, options = {}) {
+  const res = await fetch(url, {
+    credentials: "include",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
 
-// In-memory mock stores for events and joined participants
-let eventsStore = [...mockEvents];
-const mockJoinedByUser = new Map();
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(payload?.error || `Request failed (${res.status}).`);
+  }
+  return payload;
+}
 
 export async function getRecentEvents() {
-  // TODO: replace with a MongoDB query using .find().sort({date:1}).limit(6) once the API route exists.
-  return [...eventsStore]
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
-    .slice(0, 6);
+  const { events } = await requestJson("/api/events?scope=recent");
+  return events ?? [];
 }
 
 export async function getAllEvents() {
-  return [...eventsStore].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const { events } = await requestJson("/api/events?scope=all");
+  return events ?? [];
 }
 
 export async function getUpcomingEvents() {
-  // TODO: replace with a MongoDB query filtering date >= now.
-  const now = new Date();
-  return [...eventsStore]
-    .filter((event) => new Date(event.date) >= now)
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
+  const { events } = await requestJson("/api/events?scope=upcoming");
+  return events ?? [];
+}
+
+export async function getPastEvents() {
+  const { events } = await requestJson("/api/events?scope=past");
+  return events ?? [];
 }
 
 export async function getEventById(id) {
-  return eventsStore.find((event) => event.id === id) ?? null;
-}
-
-export function getEventByIdSync(id) {
-  return eventsStore.find((event) => event.id === id) ?? null;
-}
-
-export function getEventsByOrganizer(organizerId) {
-  // TODO: replace with an API/MongoDB query filtering organizerId === user.uid.
-  if (!organizerId) return [];
-  return eventsStore
-    .filter((event) => event.organizerId === organizerId)
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
-}
-
-export function isEventJoined(eventId, userId) {
-  if (!eventId || !userId) return false;
-  return mockJoinedByUser.get(userId)?.has(eventId) ?? false;
-}
-
-export function getJoinedEvents(userId) {
-  // TODO: replace with an API/MongoDB query joining "participants" and "events" for userId.
-  if (!userId) return [];
-  const joinedIds = mockJoinedByUser.get(userId);
-  if (!joinedIds || joinedIds.size === 0) return [];
-  return eventsStore
-    .filter((event) => joinedIds.has(event.id))
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
-}
-
-export async function joinEvent(eventId, userId) {
-  // TODO: replace with a real API route that writes { eventId, userId, joinedAt } to a MongoDB "participants" collection.
-  if (!eventId || !userId) {
-    throw new Error("Both eventId and userId are required to join an event.");
+  if (!id) return null;
+  const res = await fetch(`/api/events/${encodeURIComponent(id)}`, {
+    credentials: "include",
+  });
+  if (res.status === 404) return null;
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(payload?.error || "Failed to load event.");
   }
-
-  let joinedSet = mockJoinedByUser.get(userId);
-  if (!joinedSet) {
-    joinedSet = new Set();
-    mockJoinedByUser.set(userId, joinedSet);
-  }
-
-  const alreadyJoined = joinedSet.has(eventId);
-  joinedSet.add(eventId);
-
-  return {
-    ok: true,
-    alreadyJoined,
-    eventId,
-    userId,
-    joinedAt: new Date().toISOString(),
-  };
+  return payload?.event ?? null;
 }
 
-export async function createEvent(data, user) {
-  // TODO: replace with a POST to a MongoDB-backed API route, storing organizerId from the authenticated user.
-  if (!user?.uid) {
-    throw new Error("You must be logged in to create an event.");
-  }
-
-  const newEvent = {
-    id: `evt-${Date.now()}`,
-    title: data.title,
-    thumbnail:
-      data.thumbnail || "https://picsum.photos/seed/kallyan-new/800/500",
-    description: data.description,
-    location: data.location,
-    eventType: data.eventType || "Community",
-    date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
-    organizerId: user.uid,
-    organizerName: user.displayName || user.email || "Community Organizer",
-    attendeesCount: 0,
-  };
-
-  eventsStore = [newEvent, ...eventsStore];
-  return newEvent;
+export async function getEventsByOrganizer() {
+  const { events } = await requestJson("/api/events?scope=mine");
+  return events ?? [];
 }
 
-export async function updateEvent(eventId, updates, userId) {
-  // TODO: wire to a real update API, enforcing creator-only edits server-side.
-  const index = eventsStore.findIndex((event) => event.id === eventId);
-  if (index === -1) {
-    throw new Error("Event not found.");
-  }
-  if (eventsStore[index].organizerId !== userId) {
-    throw new Error("Only the event creator can edit this event.");
-  }
-
-  const updated = {
-    ...eventsStore[index],
-    title: updates.title ?? eventsStore[index].title,
-    thumbnail: updates.thumbnail ?? eventsStore[index].thumbnail,
-    description: updates.description ?? eventsStore[index].description,
-    location: updates.location ?? eventsStore[index].location,
-    eventType: updates.eventType ?? eventsStore[index].eventType,
-    date: updates.date
-      ? new Date(updates.date).toISOString()
-      : eventsStore[index].date,
-  };
-
-  eventsStore = eventsStore.map((item, idx) => (idx === index ? updated : item));
-  return updated;
+export async function isEventJoined(eventId) {
+  if (!eventId) return false;
+  const { joined } = await requestJson(
+    `/api/events/${encodeURIComponent(eventId)}/join`
+  );
+  return Boolean(joined);
 }
 
-export async function deleteEvent(eventId, userId) {
-  // TODO: replace with a DELETE API call, enforcing server-side that only the event's creator can delete it.
-  const target = eventsStore.find((event) => event.id === eventId);
-  if (!target) {
-    throw new Error("Event not found.");
-  }
-  if (target.organizerId !== userId) {
-    throw new Error("Only the event creator can delete this event.");
-  }
+export async function getJoinedEvents() {
+  const { events } = await requestJson("/api/events?scope=joined");
+  return events ?? [];
+}
 
-  eventsStore = eventsStore.filter((event) => event.id !== eventId);
-  return { ok: true, id: eventId };
+export async function joinEvent(eventId) {
+  if (!eventId) {
+    throw new Error("Event ID is required to join an event.");
+  }
+  return requestJson(`/api/events/${encodeURIComponent(eventId)}/join`, {
+    method: "POST",
+  });
+}
+
+export async function createEvent(data) {
+  const { event } = await requestJson("/api/events", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return event;
+}
+
+export async function updateEvent(eventId, updates) {
+  const { event } = await requestJson(
+    `/api/events/${encodeURIComponent(eventId)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(updates),
+    }
+  );
+  return event;
+}
+
+export async function deleteEvent(eventId) {
+  return requestJson(`/api/events/${encodeURIComponent(eventId)}`, {
+    method: "DELETE",
+  });
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, Users } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
 import { isEventJoined, joinEvent } from "@/app/lib/events";
@@ -11,19 +12,37 @@ export default function JoinButton({
   initialAttendeesCount = 0,
   dateLabel,
   location,
+  isPast = false,
 }) {
+  const router = useRouter();
   const { user } = useAuth();
   const [joining, setJoining] = useState(false);
-  const [joinedLocal, setJoinedLocal] = useState(false);
+  const [alreadyJoined, setAlreadyJoined] = useState(false);
+  const [serverAttendeesCount, setServerAttendeesCount] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
 
-  const userId = user?.uid;
-  const alreadyJoined = Boolean(
-    userId && (joinedLocal || isEventJoined(eventId, userId))
-  );
-  const displayedAttendees =
-    initialAttendeesCount + (alreadyJoined ? 1 : 0);
+  const attendeesCount = serverAttendeesCount ?? initialAttendeesCount;
+
+  useEffect(() => {
+    let active = true;
+    async function checkJoined() {
+      if (!user?.uid || !eventId) {
+        if (active) setAlreadyJoined(false);
+        return;
+      }
+      try {
+        const joined = await isEventJoined(eventId);
+        if (active) setAlreadyJoined(joined);
+      } catch {
+        // Ignore transient status lookup errors
+      }
+    }
+    checkJoined();
+    return () => {
+      active = false;
+    };
+  }, [eventId, user?.uid]);
 
   async function handleJoin() {
     if (!user || alreadyJoined || joining) return;
@@ -31,9 +50,15 @@ export default function JoinButton({
     setError("");
     setJoining(true);
     try {
-      await joinEvent(eventId, user.uid);
-      setJoinedLocal(true);
+      const result = await joinEvent(eventId);
+      setAlreadyJoined(true);
       setConfirmed(true);
+      if (typeof result?.attendeesCount === "number") {
+        setServerAttendeesCount(result.attendeesCount);
+      } else if (!result?.alreadyJoined) {
+        setServerAttendeesCount(initialAttendeesCount + 1);
+      }
+      router.refresh();
     } catch (err) {
       setError(err?.message ?? "Could not join event.");
     } finally {
@@ -49,7 +74,7 @@ export default function JoinButton({
         </span>
         <div>
           <p className="font-heading text-2xl font-bold text-[var(--color-text)]">
-            {displayedAttendees}
+            {attendeesCount}
           </p>
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
             Volunteers Joined
@@ -83,7 +108,20 @@ export default function JoinButton({
 
       <div className="stitched-divider my-5" />
 
-      {!user ? (
+      {isPast ? (
+        <div className="space-y-3">
+          <button
+            type="button"
+            disabled
+            className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-7 py-3 text-base font-semibold text-[var(--color-text-muted)] opacity-85"
+          >
+            Event Ended
+          </button>
+          <p className="text-center text-xs text-[var(--color-text-muted)]">
+            This community drive has already taken place.
+          </p>
+        </div>
+      ) : !user ? (
         <div className="space-y-3">
           <Button
             href="/login"
