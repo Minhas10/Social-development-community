@@ -4,15 +4,15 @@ import Section from "@/app/components/ui/section";
 import EventsExplorer from "@/app/components/EventsExplorer";
 import EventCard from "@/app/components/EventCard";
 import {
-  getPastEventsFromDb,
-  getUpcomingEventsFromDb,
-} from "@/app/lib/events-server";
+  getPastEventsFromServer,
+  getUpcomingEventsFromServer,
+} from "@/app/lib/events-api";
 
 async function UpcomingEventsContent() {
   await connection();
   const [events, pastEvents] = await Promise.all([
-    getUpcomingEventsFromDb(),
-    getPastEventsFromDb(),
+    getUpcomingEventsFromServer(),
+    getPastEventsFromServer(),
   ]);
 
   return (

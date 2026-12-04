@@ -40,7 +40,7 @@ export default function EventsExplorer({ events = [] }) {
                 onClick={() => setSelectedType(type)}
                 className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                   active
-                    ? "bg-[var(--color-primary)] text-[var(--color-bg)] shadow-sm"
+                    ? "bg-[var(--color-primary)] text-[var(--color-cream)] shadow-sm"
                     : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
                 }`}
               >

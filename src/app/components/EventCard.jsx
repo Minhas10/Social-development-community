@@ -28,7 +28,7 @@ export default function EventCard({ event }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="mb-3">
-          <span className="inline-block rounded-full bg-[var(--color-accent)]/20 px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)]">
+          <span className="inline-block rounded-full bg-[var(--color-accent)]/20 px-3 py-1 text-xs font-semibold text-[var(--color-primary-dark)] dark:text-[var(--color-accent)]">
             {type}
           </span>
         </div>

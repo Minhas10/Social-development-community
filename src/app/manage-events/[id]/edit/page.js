@@ -12,7 +12,7 @@ export default function EditEventPage({ params }) {
     <Suspense
       fallback={
         <Section>
-          <p className="text-sm text-[var(--color-text-muted)]">
+          <p className="text-sm text-text-muted">
             Loading event editor...
           </p>
         </Section>

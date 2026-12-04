@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --color-bg: #FBF6EE;
@@ -28,6 +29,7 @@
   --color-text: #FBF6EE;
   --color-text-muted: #B6AA9B;
   --color-border: #2D4037;
+  --color-cream: #FBF6EE;
   --color-cream-soft: #182520;
   --color-ink: var(--color-text);
   --color-muted: var(--color-text-muted);
@@ -73,5 +75,5 @@ body {
 }
 
 .stitched-divider-light {
-  border-top: 2px dashed color-mix(in srgb, var(--color-bg) 28%, transparent);
+  border-top: 2px dashed color-mix(in srgb, var(--color-cream) 28%, transparent);
 }

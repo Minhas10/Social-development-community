@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, MapPin, Tag } from "lucide-react";
 import Section from "@/app/components/ui/section";
 import JoinButton from "@/app/components/JoinButton";
-import { getEventByIdFromDb } from "@/app/lib/events-server";
+import { getEventByIdFromServer } from "@/app/lib/events-api";
 
 function formatEventDate(isoDate) {
   if (!isoDate) return "TBD";
@@ -31,7 +31,7 @@ function getOrganizerInitials(name) {
 async function EventDetails({ params }) {
   await connection();
   const { id } = await params;
-  const event = await getEventByIdFromDb(id);
+  const event = await getEventByIdFromServer(id);
 
   if (!event) {
     notFound();
@@ -96,7 +96,7 @@ async function EventDetails({ params }) {
                 </span>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)]/20 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-primary-dark)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)]/20 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-primary-dark)] dark:text-[var(--color-accent)]">
                 <Tag className="h-3.5 w-3.5" />
                 {event.eventType}
               </span>
@@ -119,7 +119,7 @@ async function EventDetails({ params }) {
 
           {/* Organizer Mini-Card */}
           <div className="flex items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] font-heading text-base font-bold text-[var(--color-bg)]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] font-heading text-base font-bold text-[var(--color-cream)]">
               {organizerInitials}
             </span>
             <div>

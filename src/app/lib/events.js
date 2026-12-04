@@ -1,68 +1,46 @@
-async function requestJson(url, options = {}) {
-  const res = await fetch(url, {
-    credentials: "include",
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
+import { getTokenFromClient } from "./getTokenFromClient";
+import {
+  getAllEventsFromServer,
+  getEventByIdFromServer,
+  getPastEventsFromServer,
+  getRecentEventsFromServer,
+  getUpcomingEventsFromServer,
+  requestServerJson,
+} from "./events-api";
 
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload?.error || `Request failed (${res.status}).`);
+async function getAuthHeaders() {
+  const token = await getTokenFromClient();
+  if (!token) {
+    throw new Error("Please log in to continue.");
   }
-  return payload;
+  return { Authorization: `Bearer ${token}` };
 }
 
-export async function getRecentEvents() {
-  const { events } = await requestJson("/api/events?scope=recent");
-  return events ?? [];
-}
-
-export async function getAllEvents() {
-  const { events } = await requestJson("/api/events?scope=all");
-  return events ?? [];
-}
-
-export async function getUpcomingEvents() {
-  const { events } = await requestJson("/api/events?scope=upcoming");
-  return events ?? [];
-}
-
-export async function getPastEvents() {
-  const { events } = await requestJson("/api/events?scope=past");
-  return events ?? [];
-}
-
-export async function getEventById(id) {
-  if (!id) return null;
-  const res = await fetch(`/api/events/${encodeURIComponent(id)}`, {
-    credentials: "include",
-  });
-  if (res.status === 404) return null;
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload?.error || "Failed to load event.");
-  }
-  return payload?.event ?? null;
-}
+export const getRecentEvents = getRecentEventsFromServer;
+export const getAllEvents = getAllEventsFromServer;
+export const getUpcomingEvents = getUpcomingEventsFromServer;
+export const getPastEvents = getPastEventsFromServer;
+export const getEventById = getEventByIdFromServer;
 
 export async function getEventsByOrganizer() {
-  const { events } = await requestJson("/api/events?scope=mine");
+  const headers = await getAuthHeaders();
+  const { events } = await requestServerJson("/events/mine", { headers });
   return events ?? [];
 }
 
 export async function isEventJoined(eventId) {
   if (!eventId) return false;
-  const { joined } = await requestJson(
-    `/api/events/${encodeURIComponent(eventId)}/join`
+  const headers = await getAuthHeaders();
+  const { joined } = await requestServerJson(
+    `/events/${encodeURIComponent(eventId)}/join`,
+    { headers }
   );
   return Boolean(joined);
 }
 
 export async function getJoinedEvents() {
-  const { events } = await requestJson("/api/events?scope=joined");
+  const headers = await getAuthHeaders();
+  const { events } = await requestServerJson("/events/joined", { headers });
   return events ?? [];
 }
 
@@ -70,24 +48,30 @@ export async function joinEvent(eventId) {
   if (!eventId) {
     throw new Error("Event ID is required to join an event.");
   }
-  return requestJson(`/api/events/${encodeURIComponent(eventId)}/join`, {
+  const headers = await getAuthHeaders();
+  return requestServerJson(`/events/${encodeURIComponent(eventId)}/join`, {
     method: "POST",
+    headers,
   });
 }
 
 export async function createEvent(data) {
-  const { event } = await requestJson("/api/events", {
+  const headers = await getAuthHeaders();
+  const { event } = await requestServerJson("/events", {
     method: "POST",
+    headers,
     body: JSON.stringify(data),
   });
   return event;
 }
 
 export async function updateEvent(eventId, updates) {
-  const { event } = await requestJson(
-    `/api/events/${encodeURIComponent(eventId)}`,
+  const headers = await getAuthHeaders();
+  const { event } = await requestServerJson(
+    `/events/${encodeURIComponent(eventId)}`,
     {
       method: "PUT",
+      headers,
       body: JSON.stringify(updates),
     }
   );
@@ -95,7 +79,9 @@ export async function updateEvent(eventId, updates) {
 }
 
 export async function deleteEvent(eventId) {
-  return requestJson(`/api/events/${encodeURIComponent(eventId)}`, {
+  const headers = await getAuthHeaders();
+  return requestServerJson(`/events/${encodeURIComponent(eventId)}`, {
     method: "DELETE",
+    headers,
   });
 }

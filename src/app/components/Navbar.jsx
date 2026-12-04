@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
+import ThemeToggle from "./ThemeToggle";
 
 const DROPDOWN_ITEMS = [
   { label: "Create Event", href: "/create-event" },
@@ -70,6 +71,8 @@ export default function Navbar() {
             Upcoming Events
           </Link>
 
+          <ThemeToggle />
+
           {!user ? (
             <Link
               href="/login"
@@ -83,7 +86,7 @@ export default function Navbar() {
               <div className="relative" ref={dropdownRef}>
                 <div className="group relative flex items-center">
                   {/* CSS-only tooltip above avatar */}
-                  <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-0.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--color-cream)] px-2.5 py-0.5 text-[11px] leading-tight font-medium text-[var(--color-ink)] opacity-0 shadow-md transition-all duration-150 group-hover:opacity-100">
+                  <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-0.5 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[11px] leading-tight font-medium text-[var(--color-text)] opacity-0 shadow-md transition-all duration-150 group-hover:opacity-100">
                     {displayName}
                   </span>
 
@@ -115,11 +118,11 @@ export default function Navbar() {
                   </button>
                 </div>
 
-                {/* Floating rounded-2xl cream dropdown */}
+                {/* Floating rounded-2xl dropdown */}
                 {dropdownOpen ? (
                   <div
                     role="menu"
-                    className="absolute right-0 z-50 mt-2.5 w-52 overflow-hidden rounded-2xl border border-[var(--color-ink)]/10 bg-[var(--color-cream)] p-2 text-[var(--color-ink)] shadow-xl"
+                    className="absolute right-0 z-50 mt-2.5 w-52 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 text-[var(--color-text)] shadow-xl"
                   >
                     {DROPDOWN_ITEMS.map((item, idx) => (
                       <Link
@@ -129,7 +132,7 @@ export default function Navbar() {
                         onClick={() => setDropdownOpen(false)}
                         className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--color-cream-soft)] ${
                           idx < DROPDOWN_ITEMS.length - 1
-                            ? "border-b border-dashed border-[var(--color-ink)]/15"
+                            ? "border-b border-dashed border-[var(--color-border)]"
                             : ""
                         }`}
                       >
@@ -151,15 +154,18 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile Hamburger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open navigation menu"
-          className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-cream)]/30 p-2 text-[var(--color-cream)] md:hidden"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-cream)]/30 p-2 text-[var(--color-cream)]"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Backdrop */}
@@ -248,7 +254,8 @@ export default function Navbar() {
           </div>
         </div>
 
-        <div className="border-t border-dashed border-[var(--color-cream)]/25 pt-4">
+        <div className="space-y-3 border-t border-dashed border-[var(--color-cream)]/25 pt-4">
+          <ThemeToggle showLabel className="w-full py-2" />
           {!user ? (
             <Link
               href="/login"

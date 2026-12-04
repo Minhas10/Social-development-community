@@ -13,9 +13,9 @@ import Section from "./components/ui/section";
 import Button from "./components/ui/button";
 import EventCard from "./components/EventCard";
 import {
-  getPastEventsFromDb,
-  getRecentEventsFromDb,
-} from "./lib/events-server";
+  getPastEventsFromServer,
+  getRecentEventsFromServer,
+} from "./lib/events-api";
 
 const HERO_STATS = [
   { value: "120+", label: "Events Hosted" },
@@ -87,7 +87,7 @@ const GALLERY_PHOTOS = [
 
 async function RecentEventsGrid() {
   await connection();
-  const recentEvents = await getRecentEventsFromDb(6);
+  const recentEvents = await getRecentEventsFromServer(6);
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -100,7 +100,7 @@ async function RecentEventsGrid() {
 
 async function PastEventsGrid() {
   await connection();
-  const pastEvents = await getPastEventsFromDb(4);
+  const pastEvents = await getPastEventsFromServer(4);
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -151,7 +151,7 @@ export default function HomePage() {
               </Button>
               <Link
                 href="/create-event"
-                className="inline-flex items-center rounded-full border-2 border-[var(--color-bg)]/45 px-7 py-3 text-base font-semibold text-[var(--color-bg)] transition-colors hover:border-[var(--color-bg)] hover:bg-[var(--color-bg)]/10"
+                className="inline-flex items-center rounded-full border-2 border-[var(--color-cream)]/45 px-7 py-3 text-base font-semibold text-[var(--color-cream)] transition-colors hover:border-[var(--color-cream)] hover:bg-[var(--color-cream)]/10"
               >
                 Create an Event
               </Link>
@@ -162,12 +162,12 @@ export default function HomePage() {
               {HERO_STATS.map((stat) => (
                 <div
                   key={stat.label}
-                  className="flex h-24 w-24 flex-col items-center justify-center rounded-full border border-[var(--color-bg)]/25 bg-[var(--color-secondary-dark)]/75 p-2 text-center shadow-sm sm:h-28 sm:w-28"
+                  className="flex h-24 w-24 flex-col items-center justify-center rounded-full border border-[var(--color-cream)]/25 bg-[var(--color-secondary-dark)]/75 p-2 text-center shadow-sm sm:h-28 sm:w-28"
                 >
                   <span className="font-heading text-lg font-bold text-[var(--color-accent)] sm:text-xl">
                     {stat.value}
                   </span>
-                  <span className="mt-0.5 text-[11px] leading-tight text-[var(--color-bg)]/85">
+                  <span className="mt-0.5 text-[11px] leading-tight text-[var(--color-cream)]/85">
                     {stat.label}
                   </span>
                 </div>
@@ -254,7 +254,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/events"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-secondary)]/30 px-5 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-secondary)]/30 px-5 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] dark:border-[var(--color-cream)]/30"
           >
             View All
             <ArrowRight className="h-4 w-4" />
@@ -290,7 +290,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/events#past-events"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-secondary)]/30 px-5 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-secondary)]/30 px-5 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] dark:border-[var(--color-cream)]/30"
           >
             See All Past Events
             <ArrowRight className="h-4 w-4" />

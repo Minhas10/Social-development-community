@@ -21,13 +21,19 @@ export const metadata = {
   description: "Kallyan — Small Acts, Shared Good.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("kallyan-theme");var d=t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${fraunces.variable} ${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[var(--color-bg)] text-[var(--color-text)] font-sans">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-[var(--color-bg)] text-[var(--color-text)] font-sans transition-colors duration-200">
         <AuthProvider>
           <Navbar />
           <main className="w-full flex-1">{children}</main>

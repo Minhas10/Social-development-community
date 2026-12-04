@@ -69,7 +69,7 @@ export default function JoinButton({
   return (
     <aside className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[0_12px_32px_-16px_rgba(43,35,32,0.2)] lg:sticky lg:top-24">
       <div className="flex items-center gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)]/20 text-[var(--color-primary-dark)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)]/20 text-[var(--color-primary-dark)] dark:text-[var(--color-accent)]">
           <Users className="h-6 w-6" />
         </span>
         <div>
@@ -140,13 +140,13 @@ export default function JoinButton({
           <button
             type="button"
             disabled
-            className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/10 px-7 py-3 text-base font-semibold text-[var(--color-secondary)] opacity-90"
+            className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/10 px-7 py-3 text-base font-semibold text-[var(--color-secondary)] opacity-90 dark:border-[var(--color-cream)]/25 dark:bg-[var(--color-cream)]/10 dark:text-[var(--color-cream)]"
           >
             <Check className="h-4 w-4" />
             Joined ✓
           </button>
           {confirmed ? (
-            <p className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-secondary)]/10 px-3 py-2 text-xs font-medium text-[var(--color-secondary)]">
+            <p className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-secondary)]/10 px-3 py-2 text-xs font-medium text-[var(--color-secondary)] dark:bg-[var(--color-cream)]/10 dark:text-[var(--color-cream)]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               You&apos;ve joined this event! See you there.
             </p>

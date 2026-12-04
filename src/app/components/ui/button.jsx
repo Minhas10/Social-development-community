@@ -3,9 +3,9 @@ import clsx from "clsx";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-[var(--color-primary)] text-[var(--color-bg)] hover:bg-[var(--color-primary-dark)] active:scale-[0.98] shadow-sm",
+    "bg-[var(--color-primary)] text-[var(--color-cream)] hover:bg-[var(--color-primary-dark)] active:scale-[0.98] shadow-sm",
   secondary:
-    "border-2 border-[var(--color-secondary)] text-[var(--color-secondary)] hover:bg-[var(--color-secondary)] hover:text-[var(--color-bg)] active:scale-[0.98]",
+    "border-2 border-[var(--color-secondary)] text-[var(--color-secondary)] hover:bg-[var(--color-secondary)] hover:text-[var(--color-cream)] dark:border-[var(--color-cream)]/45 dark:text-[var(--color-cream)] dark:hover:bg-[var(--color-secondary)] dark:hover:text-[var(--color-cream)] active:scale-[0.98]",
   outline:
     "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] active:scale-[0.98]",
   ghost:
