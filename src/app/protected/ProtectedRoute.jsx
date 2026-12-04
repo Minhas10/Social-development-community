@@ -6,7 +6,7 @@ import Section from "@/app/components/ui/section";
 import Button from "@/app/components/ui/button";
 
 export default function ProtectedRoute({ children }) {
-  const { user, loading, login } = useAuth();
+  const { user, loading } = useAuth();
 
   if (loading) {
     return (
@@ -34,7 +34,7 @@ export default function ProtectedRoute({ children }) {
             This page is only available for signed-in Kallyan members.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button onClick={() => login()} variant="primary">
+            <Button href="/login" variant="primary">
               Login
             </Button>
             <Button href="/" variant="secondary">

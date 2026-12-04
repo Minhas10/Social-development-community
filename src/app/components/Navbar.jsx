@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useAuth } from "@/app/lib/auth-client";
+import { useAuth } from "@/app/context/AuthContext";
 
 const DROPDOWN_ITEMS = [
   { label: "Create Event", href: "/create-event" },
@@ -21,7 +21,7 @@ function getInitials(name, email) {
 }
 
 export default function Navbar() {
-  const { user, login, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -71,13 +71,12 @@ export default function Navbar() {
           </Link>
 
           {!user ? (
-            <button
-              type="button"
-              onClick={() => login()}
-              className="cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-[var(--color-cream)] shadow-sm transition-colors hover:bg-[var(--color-primary-hover)]"
+            <Link
+              href="/login"
+              className="rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-[var(--color-cream)] shadow-sm transition-colors hover:bg-[var(--color-primary-hover)]"
             >
               Login
-            </button>
+            </Link>
           ) : (
             <div className="flex items-center gap-3">
               {/* Avatar + CSS-only hover tooltip + dropdown */}
@@ -251,16 +250,13 @@ export default function Navbar() {
 
         <div className="border-t border-dashed border-[var(--color-cream)]/25 pt-4">
           {!user ? (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                login();
-              }}
-              className="w-full cursor-pointer rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-hover)]"
+            <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="block w-full rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-center text-sm font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-hover)]"
             >
               Login
-            </button>
+            </Link>
           ) : (
             <button
               type="button"

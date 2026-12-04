@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
+import { authClient } from "@/app/lib/auth-client";
 
 /**
  * @typedef {import("@/app/types").User} User
@@ -8,59 +9,88 @@ import { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext({
   user: null,
-  loading: false,
+  loading: true,
   login: async () => {},
+  loginWithGoogle: async () => {},
   logout: async () => {},
   signUp: async () => {},
 });
 
-/** @type {User} */
-const MOCK_USER = {
-  uid: "user-101",
-  displayName: "Amina Rahman",
-  email: "amina@kallyan.org",
-  photoURL: "",
-};
-
 export function AuthProvider({ children }) {
-  /** @type {[User | null, Function]} */
-  const [user, setUser] = useState(null);
-  const [loading] = useState(false);
+  const { data: sessionData, isPending, refetch } = authClient.useSession();
 
-  // TODO: replace mock login/logout with a real auth provider (e.g. Firebase Auth or NextAuth) in a later step.
-  async function login(credentials) {
-    if (credentials?.email) {
-      const nameFromEmail =
-        credentials.email.split("@")[0] || "Community Member";
-      setUser({
-        uid: `user-${Date.now()}`,
-        displayName: credentials.name || nameFromEmail,
-        email: credentials.email,
-        photoURL: credentials.photoURL || "",
-      });
-      return;
+  const rawUser = sessionData?.user ?? null;
+  /** @type {User | null} */
+  const user = rawUser
+    ? {
+        ...rawUser,
+        uid: rawUser.id,
+        displayName: rawUser.name || rawUser.email || "Community Member",
+        photoURL: rawUser.image || "",
+      }
+    : null;
+
+  async function login({ email, password } = {}) {
+    if (!email || !password) {
+      throw new Error("Email and password are required.");
     }
-    setUser(MOCK_USER);
+    const { data, error } = await authClient.signIn.email({
+      email,
+      password,
+    });
+    if (error) {
+      throw new Error(error.message || "Unable to sign in.");
+    }
+    await refetch();
+    return data;
+  }
+
+  async function loginWithGoogle(callbackURL = "/events") {
+    const { data, error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL,
+    });
+    if (error) {
+      throw new Error(error.message || "Unable to sign in with Google.");
+    }
+    return data;
   }
 
   async function signUp({ name, email, password } = {}) {
     if (!email || !password) {
       throw new Error("Email and password are required.");
     }
-    setUser({
-      uid: `user-${Date.now()}`,
-      displayName: name || email.split("@")[0],
+    const { data, error } = await authClient.signUp.email({
+      name: name || email.split("@")[0],
       email,
-      photoURL: "",
+      password,
     });
+    if (error) {
+      throw new Error(error.message || "Unable to sign up.");
+    }
+    await refetch();
+    return data;
   }
 
   async function logout() {
-    setUser(null);
+    const { error } = await authClient.signOut();
+    if (error) {
+      throw new Error(error.message || "Unable to sign out.");
+    }
+    await refetch();
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, signUp }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading: isPending,
+        login,
+        loginWithGoogle,
+        logout,
+        signUp,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

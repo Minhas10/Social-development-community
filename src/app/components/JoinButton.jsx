@@ -12,7 +12,7 @@ export default function JoinButton({
   dateLabel,
   location,
 }) {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const [joining, setJoining] = useState(false);
   const [joinedLocal, setJoinedLocal] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -26,11 +26,7 @@ export default function JoinButton({
     initialAttendeesCount + (alreadyJoined ? 1 : 0);
 
   async function handleJoin() {
-    if (!user) {
-      await login();
-      return;
-    }
-    if (alreadyJoined || joining) return;
+    if (!user || alreadyJoined || joining) return;
 
     setError("");
     setJoining(true);
@@ -90,7 +86,7 @@ export default function JoinButton({
       {!user ? (
         <div className="space-y-3">
           <Button
-            onClick={handleJoin}
+            href="/login"
             variant="primary"
             size="lg"
             className="w-full"
